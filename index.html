@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#100b15">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Calendrier des dés — V1.2</title>
+<meta name="app-version" content="1.2.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-title" content="Calendrier">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<style>
+:root{color-scheme:dark;--bg:#0a070d;--surface:#16101d;--surface2:#201727;--line:#ffffff13;--text:#f6f2f7;--muted:#a19aa9;--red:#e11d48;--red2:#9f1239;--gold:#f2c66e;--green:#6ee7b7;--orange:#fbbf69;--radius:18px;--die:clamp(47px,15vw,75px);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{min-height:100%;background:#0b0810}
+body{margin:0;color:var(--text);min-height:100dvh;background:radial-gradient(ellipse at 50% 0%,#381021 0%,#100b15 34%,#0b0810 75%);background-attachment:fixed}
+button,input,select{font:inherit}
+button{cursor:pointer;color:inherit;background:none;border:0;touch-action:manipulation}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button:active:not(:disabled){transform:scale(.97)}
+input,select{width:100%;min-width:0;background:#100b15;border:1px solid #ffffff25;border-radius:11px;padding:12px;color:var(--text)}
+input[type=date]{min-height:45px}
+input[type=checkbox]{width:19px;height:19px;accent-color:var(--red);margin:0}
+input[type=number]{font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:600;letter-spacing:.015em}
+h1{font-size:clamp(23px,6vw,29px)}
+h2{font-size:22px}
+h3{font-size:15px}
+small,.small{font-size:12px;color:var(--muted)}
+.muted{color:var(--muted)}.gold{color:var(--gold)}.green{color:var(--green)}.orange{color:var(--orange)}.red{color:#fb7185}
+.app{max-width:480px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom));min-height:100dvh}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-family:Georgia,serif;font-size:15px;letter-spacing:.035em}
+.brand-mark{height:32px;width:32px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(145deg,#d51b43,#821030);box-shadow:0 6px 18px #e11d4828;color:#fff}
+.icon{width:20px;height:20px;vertical-align:middle;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.iconbtn{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#ffffff08;border:1px solid var(--line);flex-shrink:0}
+.iconbtn .icon{width:18px;height:18px}
+.stack{display:flex;flex-direction:column;gap:14px}.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.grow{flex:1;min-width:0}.wrap{flex-wrap:wrap}
+.card{background:linear-gradient(160deg,#1d1422dd,#15101bdd);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 10px 24px #00000014}
+.card+.card{margin-top:0}
+.cardtitle{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.divider{height:1px;background:var(--line);margin:2px 0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:12px 15px;border-radius:13px;font-weight:650;font-size:14px;border:1px solid var(--line);background:#ffffff09;transition:transform .12s,background .16s}
+.btn.primary{background:linear-gradient(135deg,#e11d48,#971036);border-color:#f1365c44;box-shadow:0 8px 22px #e11d4830;color:white}
+.btn.secondary{background:#ffffff08}
+.btn.danger{color:#ff9eaa;border-color:#f43f5e33}
+.btn.ghost{color:var(--muted);background:transparent;border-color:transparent}
+.btn.compact{font-size:12px;min-height:36px;padding:7px 10px;border-radius:10px}
+.full{width:100%}
+.link{color:var(--gold);font-size:13px;padding:8px 0;text-align:left}
+.nav{position:fixed;z-index:10;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;padding:9px 12px calc(9px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#110d18f2;border-top:1px solid var(--line);backdrop-filter:blur(16px)}
+.nav button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;color:#928a9a;border-radius:12px;min-height:52px;font-size:10px;font-weight:600}
+.nav button.active{background:#e11d4815;color:#ff8da5}
+.nav button .icon{width:21px;height:21px}
+.datebar{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:center}
+.datebar h1{font-size:clamp(19px,5vw,25px);text-transform:none}
+.date-kicker{display:flex;justify-content:center;align-items:center;gap:7px;margin-top:6px;color:var(--muted);font-size:11px}
+.dot{width:5px;height:5px;border-radius:50%;background:#e11d48;display:inline-block}
+.dice-stage{padding:21px 0 6px;min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px}
+.dice-row{display:flex;justify-content:center;align-items:center;gap:clamp(6px,2.4vw,14px);width:100%;min-height:calc(var(--die) + 14px)}
+.scene{width:var(--die);height:var(--die);perspective:600px;flex-shrink:0}
+.cube{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .58s cubic-bezier(.15,.83,.26,1);transform:rotateX(-17deg) rotateY(23deg)}
+.face{position:absolute;inset:0;display:grid;place-items:center;backface-visibility:hidden;border-radius:1px;background:linear-gradient(140deg,#fff,#e4e4e9);border:1px solid #c9c4cf;box-shadow:inset 0 -3px 6px #0002;color:#1b1720}
+.face.f1{transform:translateZ(calc(var(--die)/2))}.face.f2{transform:rotateY(90deg) translateZ(calc(var(--die)/2))}.face.f3{transform:rotateX(90deg) translateZ(calc(var(--die)/2))}.face.f4{transform:rotateX(-90deg) translateZ(calc(var(--die)/2))}.face.f5{transform:rotateY(-90deg) translateZ(calc(var(--die)/2))}.face.f6{transform:rotateY(180deg) translateZ(calc(var(--die)/2))}
+.pips{width:100%;height:100%;padding:16%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);place-items:center}
+.pip.on{width:clamp(7px,2.3vw,12px);aspect-ratio:1;border-radius:50%;background:#1c1920;box-shadow:inset 0 2px 2px #0006}
+.mult .face{background:linear-gradient(145deg,#bd1740,#7f1232);border-color:#f16a7b55;color:#fff1cd;font:700 clamp(20px,5.4vw,27px) Georgia,serif;text-shadow:0 2px 4px #0006}
+.times{color:#ed7794;font-size:19px;font-weight:700}
+.cube.rolling{animation:tumble .55s linear infinite;animation-delay:calc(var(--i,0)*-90ms)}
+@keyframes tumble{0%{transform:rotateX(0) rotateY(0)}50%{transform:rotateX(190deg) rotateY(235deg) rotateZ(90deg)}100%{transform:rotateX(360deg) rotateY(360deg) rotateZ(360deg)}}
+.result{font-family:Georgia,serif;font-size:36px;font-weight:700;color:var(--gold);line-height:1.1;min-height:39px;font-variant-numeric:tabular-nums}
+.result-sub{min-height:14px;font-size:12px;color:var(--muted);text-align:center;margin-top:-8px}
+.dice-stage .primary{max-width:290px;width:100%}
+.calendar{display:grid;gap:5px;grid-template-columns:repeat(var(--cols,7),minmax(0,1fr))}
+.day{position:relative;min-width:0;min-height:60px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;padding:6px 1px;border-radius:10px;border:1px solid #ffffff10;background:#ffffff05;color:#e4dfe8}
+.day .num{font-family:Georgia,serif;font-size:20px;font-weight:700;line-height:1}.day .actual{font-size:10px;color:#aaa0af;white-space:nowrap}.day .amount{font-size:9px;white-space:nowrap;line-height:1.1;color:var(--muted)}
+.day.final{border-color:#b88a4675}.day.final .num{color:var(--gold)}.day.partial{background:#f59e0b15;border-color:#f59e0b50}.day.partial .amount{color:var(--orange)}
+.day.done{background:#10b98117;border-color:#10b98155}.day.done .amount{color:var(--green)}
+.day.overdue{background:#e11d4811;border-color:#e11d4845}.day.overdue .amount{color:#fb7185}
+.day.selected{outline:2px solid var(--red);outline-offset:-1px;background-color:#e11d4820}
+.day.today:after{content:"";position:absolute;top:5px;right:5px;width:5px;height:5px;border-radius:50%;background:var(--gold)}
+.day.special:before{content:"";position:absolute;top:5px;left:5px;width:4px;height:4px;background:var(--muted);border-radius:50%}
+.calendar-caption{font-size:11px;color:var(--muted);display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin:12px 0 0}
+.debt-card{background:linear-gradient(115deg,#c48b2518,#c48b2506);border-color:#c9953e42;display:flex;align-items:center;gap:11px;text-align:left;width:100%}
+.debt-card .value{font-size:22px;color:var(--gold);font-family:Georgia,serif;font-weight:700;white-space:nowrap}
+.debt-icon{color:var(--gold);display:grid;place-items:center;height:38px;width:38px;border-radius:12px;background:#d3a13f15;flex-shrink:0}
+.screen-header{margin-bottom:18px}.screen-header p{margin-top:7px;font-size:13px;color:var(--muted);line-height:1.5}
+.label{font-size:12px;font-weight:650;color:#d0c8d4;display:block;margin-bottom:7px}
+.field{display:flex;flex-direction:column;gap:5px}.field .label{margin-bottom:0}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.seg{display:flex;gap:4px;padding:4px;background:#0f0b15;border:1px solid var(--line);border-radius:12px}
+.seg button{flex:1;min-width:0;font-size:12px;border-radius:8px;padding:10px 5px;color:#b1a8b7;line-height:1.2}
+.seg button.active{background:#e11d4828;box-shadow:0 1px 5px #0003;color:#ffb0bf;font-weight:650}
+.checkline{display:flex;align-items:center;gap:9px;min-height:30px}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 0}.switch input{flex-shrink:0}
+.rule{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;align-items:center;gap:9px}.rule .iconbtn{width:34px;height:34px}
+.session{border:1px solid var(--line);border-radius:14px;padding:13px;display:flex;flex-direction:column;gap:11px}
+.session-head{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.session-index{font-weight:700;font-size:12px;color:var(--muted);background:#ffffff09;padding:6px;border-radius:8px;display:grid;place-items:center;min-width:33px;height:33px}
+.session .value{font-size:19px;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
+.progress{height:6px;border-radius:8px;background:#ffffff11;overflow:hidden}
+.progress span{height:100%;display:block;background:linear-gradient(90deg,#159a72,#6ee7b7);border-radius:8px}
+.statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.stat{background:#ffffff06;border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.stat strong{display:block;font:700 23px Georgia,serif;margin-top:5px;color:var(--gold);overflow-wrap:anywhere}
+.summary-hero{padding:10px 0 5px;text-align:center}
+.summary-hero .total{display:block;font:700 clamp(25px,7vw,35px) Georgia,serif;color:var(--green);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin:5px 0}
+.stat strong.green{color:var(--green)}.stat strong.muted{color:var(--muted)}
+.stat strong.orange{color:var(--orange)}
+.summary-card{text-align:left;width:100%;display:flex;flex-direction:column;gap:12px}
+.summary-card .summary-value{font-size:clamp(16px,5vw,22px);font-weight:700;color:var(--green);overflow-wrap:anywhere}
+.summary-card .summary-value,.metric-value{font-variant-numeric:tabular-nums}
+.metric-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;font-size:13px}
+.metric-row .metric-value{text-align:right;font-weight:650;max-width:57%;overflow-wrap:anywhere}
+.metric-note{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:3px}
+.stats-table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+.stats-table th,.stats-table td{padding:9px 3px;text-align:right;border-bottom:1px solid var(--line);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.stats-table th:first-child,.stats-table td:first-child{text-align:left;width:38%;padding-left:0}
+.stats-table th{color:var(--muted);font-weight:500;vertical-align:bottom}
+.stats-table td{vertical-align:top}
+.stats-table tr:last-child td{border-bottom:0}
+.stats-detail{border-top:1px solid var(--line);padding-top:10px}
+.stats-detail summary{cursor:pointer;color:var(--gold);font-size:13px;font-weight:650;padding:7px 0}
+.stats-detail>.stack{padding-top:8px}
+.history-time{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.history-time strong{font-size:16px;color:var(--green);font-variant-numeric:tabular-nums}
+
+.notice{color:#bfb5c5;background:#ffffff07;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:12px;line-height:1.55}
+.notice.warn{background:#d59c2010;border-color:#d59c2044;color:#f1c77f}
+.empty{padding:26px 8px;text-align:center;line-height:1.5;color:var(--muted);font-size:13px}
+.modal{position:fixed;inset:0;display:none;place-items:center;background:#050309d9;backdrop-filter:blur(10px);z-index:50;padding:calc(14px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));overflow:auto}
+.modal.open{display:grid}
+.dialog{width:100%;max-width:410px;max-height:100%;overflow:auto;background:#1a1321;border:1px solid #ffffff1b;border-radius:24px;padding:21px;box-shadow:0 24px 70px #000a}
+.dialog-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px;gap:10px}
+.dialog-head h2{font-size:21px}
+.clock{width:min(190px,60vw);aspect-ratio:1;position:relative;margin:7px auto 15px;display:grid;place-items:center}
+.clock svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.clock .digits{font-size:clamp(29px,8vw,43px);font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.clock #ring{transition:stroke-dashoffset .2s linear}
+.toast{position:fixed;z-index:80;bottom:calc(83px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#34233b;border:1px solid #ffffff22;box-shadow:0 8px 24px #0005;padding:11px 15px;border-radius:12px;color:#f7ecf8;font-size:13px;width:max-content;max-width:calc(100% - 32px);pointer-events:none;opacity:0;transition:opacity .15s;text-align:center}
+.toast.show{opacity:1}
+.hero-empty{padding:20px 10px;text-align:center;display:flex;flex-direction:column;gap:18px;align-items:center}
+.hero-empty .brand-mark{width:62px;height:62px;border-radius:19px}.hero-empty .brand-mark .icon{width:33px;height:33px}
+.end-state{border-color:#6ee7b74a;background:#1031247a}
+.storage-alert{background:#741c30;border-radius:12px;padding:9px 12px;font-size:12px;margin-bottom:12px;display:none}.storage-alert.visible{display:block}
+.pwa-status{font-size:12px;color:var(--muted);line-height:1.55}
+.pwa-status strong{color:var(--text);font-size:14px}
+.pwa-dot{width:9px;height:9px;border-radius:50%;background:#a19aa9;flex-shrink:0}
+.pwa-dot.ready{background:var(--green);box-shadow:0 0 9px #6ee7b740}
+.pwa-dot.warn{background:var(--orange)}
+.pwa-banner{margin-bottom:14px;padding:12px 14px;border:1px solid #ffffff15;background:#1a1420;border-radius:13px;font-size:12px;color:var(--muted)}
+.pwa-banner.update{background:#c48b2515;border-color:#c9953e42}
+.pwa-banner[hidden]{display:none}
+.pwa-banner strong{color:var(--text);font-size:13px}
+.pwa-banner .btn{flex-shrink:0}
+
+@media(min-width:420px){:root{--die:75px}.day{min-height:67px}}
+@media(max-width:350px){.app{padding-left:10px;padding-right:10px}.card{padding:12px}.day{min-height:54px}.day .actual{font-size:9px}.day .num{font-size:18px}.dice-stage{gap:12px}.btn{padding:11px 8px}.nav{padding-left:6px;padding-right:6px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<main id="root" class="app"></main>
+<nav id="nav" class="nav" aria-label="Navigation principale"></nav>
+<div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden><div id="dialog" class="dialog"></div></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<input type="file" id="import-file" accept=".json,application/json" hidden>
+<script>
+'use strict';
+(()=>{
+const APP_VERSION='1.2.0';
+const KEY='calendrier_des_v1', VERSION=1, MAX_DAYS=3660, MAX_EXTRA_MIN=600, MAX_EXTRAS=10;
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
+const clone=x=>JSON.parse(JSON.stringify(x));
+const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+const iso=d=>[d.getFullYear().toString().padStart(4,'0'),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const today=()=>iso(new Date());
+const localDate=s=>{let [y,m,d]=s.split('-').map(Number);let v=new Date(2000,0,1,12);v.setFullYear(y,m-1,d);return v};
+const validDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&s.slice(0,4)>='1900'&&Number.isFinite(+localDate(s))&&iso(localDate(s))===s;
+const addDays=(s,n)=>{let d=localDate(s);d.setDate(d.getDate()+n);return iso(d)};
+const longDate=s=>{let t=localDate(s).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});return t.charAt(0).toUpperCase()+t.slice(1)};
+const shortDate=s=>localDate(s).toLocaleDateString('fr-FR',{day:'numeric',month:'numeric'});
+const fullDate=s=>localDate(s).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
+const minsec=s=>{s=Math.max(0,Math.floor(s));if(!s)return '0 min';let m=Math.floor(s/60),r=s%60;return m?(r?m+' min '+String(r).padStart(2,'0')+' s':m+' min'):r+' s'};
+const durationFmt=s=>{s=Math.max(0,Math.round(s));if(s<3600)return minsec(s);let h=Math.floor(s/3600),m=Math.floor(s/60)%60,r=s%60;return h.toLocaleString('fr-FR')+' h'+(m||r?' '+String(m).padStart(2,'0')+' min':'')+(r?' '+String(r).padStart(2,'0')+' s':'')};
+const clockfmt=s=>{s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const compact=s=>s%60?Math.floor(s/60)+'m'+String(s%60).padStart(2,'0'):s/60+'m';
+function rand(a,b){const range=b-a+1;if(!globalThis.crypto?.getRandomValues)return a+Math.floor(Math.random()*range);const x=new Uint32Array(1),limit=Math.floor(4294967296/range)*range;do{crypto.getRandomValues(x)}while(x[0]>=limit);return a+x[0]%range}
+const MULT=[1,2,1,3,2,1];
+const ROT={1:'rotateX(0deg) rotateY(0deg)',2:'rotateX(0deg) rotateY(-90deg)',3:'rotateX(-90deg) rotateY(0deg)',4:'rotateX(90deg) rotateY(0deg)',5:'rotateX(0deg) rotateY(90deg)',6:'rotateX(0deg) rotateY(180deg)'};
+const PIPS={1:[4],2:[2,6],3:[2,4,6],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const TYPES={weekend:'Week-end',holiday:'Jour férié',vacation:'Vacances',custom:'Date personnalisée'};
+const PRIOR={weekend:1,holiday:2,vacation:3,custom:4};
+const ICONS={dice:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7.5 7.5h.01M16.5 7.5h.01M12 12h.01M7.5 16.5h.01M16.5 16.5h.01" stroke-width="3"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',settings:'<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="#17101d"/><circle cx="16" cy="12" r="2" fill="#17101d"/><circle cx="10" cy="18" r="2" fill="#17101d"/>',history:'<path d="M3 12a9 9 0 1 1 2.5 6.3M3 4v8h8M12 7v5l3 2"/>',left:'<path d="m15 18-6-6 6-6"/>',right:'<path d="m9 18 6-6-6-6"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',check:'<path d="m5 12 4 4L19 6"/>',hourglass:'<path d="M6 3h12M6 21h12M7 3v3c0 3 2 4 5 6-3 2-5 3-5 6v3m10-18v3c0 3-2 4-5 6 3 2 5 3 5 6v3"/>',edit:'<path d="m14 5 5 5M4 20l5-1L20 8l-5-5L4 14z"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 10v7m4-7v7"/>',volume:'<path d="M4 9h4l5-5v16l-5-5H4zM16 8a6 6 0 0 1 0 8m2-11a10 10 0 0 1 0 14"/>',mute:'<path d="M4 9h4l5-5v16l-5-5H4zM17 9l5 6m0-6-5 6"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',upload:'<path d="M12 16V4m-5 5 5-5 5 5M4 16v5h16v-5"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',flag:'<path d="M5 21V4m0 1c5-5 9 4 15 0v11c-6 4-10-5-15 0"/>',bookmark:'<path d="M6 4h12v17l-6-4-6 4z"/>'};
+const ic=(name)=>'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[name]||'')+'</svg>';
+const btn=(label,action,cls='secondary',attrs='')=>'<button type="button" class="btn '+cls+'" data-action="'+action+'" '+attrs+'>'+label+'</button>';
+const iconBtn=(name,action,label,attrs='')=>'<button type="button" class="iconbtn" data-action="'+action+'" aria-label="'+esc(label)+'" title="'+esc(label)+'" '+attrs+'>'+ic(name)+'</button>';
+const freshConfig=()=>({start:today(),durationMode:'fixed',days:7,minDays:3,maxDays:15,diceMode:'fixed',dice:2,mult:true,rules:[]});
+function ruleMatches(r,date){if(r.type==='weekend')return r.weekdays.includes(localDate(date).getDay());return date>=r.start&&date<=r.end}
+function applicableRule(rules,date){let result=null;for(const r of rules)if(ruleMatches(r,date)&&(!result||PRIOR[r.type]>=PRIOR[result.type]))result=r;return result}
+function mkSession(id,label,total){return {id,label,total,remaining:total??0,deferred:false}}
+function setExtras(day,rules){let r=applicableRule(rules,day.date);day.profile=r?TYPES[r.type]:'';day.sessions=[day.sessions[0],...(r?r.extras:[]).map((m,i)=>mkSession(day.date+':extra:'+i,'Session supplémentaire '+(i+1),m*60))]}
+function makeDay(g,date){let d={date,count:g.config.diceMode==='daily'?null:g.diceCount,values:[],multFace:null,profile:'',sessions:[mkSession(date+':main','Session principale',null)]};setExtras(d,g.config.rules);return d}
+function makeGame(c,n,gameId=uid()){let config=clone(c),g={id:gameId,createdAt:Date.now(),completedAt:null,config,diceCount:config.diceMode==='game'?rand(1,3):config.diceMode==='fixed'?config.dice:null,days:[],extensions:[]};for(let k=0;k<n;k++)g.days.push(makeDay(g,addDays(config.start,k)));return g}
+function extendGame(g,n){if(!int(n,1,30)||g.days.length+n>MAX_DAYS||!validDate(addDays(g.days.at(-1).date,n)))throw Error('Prolongation invalide');let last=g.days.at(-1).date;for(let i=1;i<=n;i++)g.days.push(makeDay(g,addDays(last,i)));g.extensions.push({days:n,at:Date.now()});g.completedAt=null}
+function finishRoll(d,g){const s=d.sessions[0];if(s.total!==null)return;const mult=g.config.mult?MULT[d.multFace-1]:1;if(!d.values.length||!mult)return;const total=d.values.reduce((a,b)=>a+b,0)*mult*60;s.total=total;s.remaining=total}
+function rollClassic(d,g){if(d.values.length)return false;if(d.count===null)d.count=rand(1,3);d.values=Array.from({length:d.count},()=>rand(1,6));if(!g.config.mult)finishRoll(d,g);return true}
+function rollMult(d,g){if(!g.config.mult||!d.values.length||d.multFace!==null)return false;d.multFace=rand(1,6);finishRoll(d,g);return true}
+function sessionsFor(g){return g.days.flatMap(d=>d.sessions.map(s=>({d,s})))}
+const isDebt=(d,s,now=today())=>s.total!==null&&s.remaining>0&&(d.date<now||s.deferred);
+function debtEntries(g,now=today()){return sessionsFor(g).filter(({d,s})=>isDebt(d,s,now))}
+const debtTotal=(g,now=today())=>debtEntries(g,now).reduce((a,{s})=>a+s.remaining,0);
+const missingRolls=g=>g.days.filter(d=>d.sessions[0].total===null).length;
+function outstanding(g){return sessionsFor(g).reduce((a,{s})=>a+s.remaining,0)}
+function readyToFinish(g,now=today()){return now>=g.days.at(-1).date&&missingRolls(g)===0&&outstanding(g)===0}
+function findSession(g,id){return sessionsFor(g).find(e=>e.s.id===id)?.s}
+function applyCredit(g,ids,seconds){let left=Math.max(0,Math.floor(seconds)),used=0;for(const id of ids){const s=findSession(g,id);if(!s||s.total===null)continue;let v=Math.min(left,s.remaining);s.remaining-=v;left-=v;used+=v;if(s.remaining===0)s.deferred=false;if(!left)break}return used}
+function applyRules(g,now=today()){let preserved=0;for(const d of g.days){if(d.date<=now)continue;if(d.sessions.slice(1).some(s=>s.remaining!==s.total||s.deferred)){preserved++;continue}setExtras(d,g.config.rules)}return preserved}
+function dayState(d,now=today()){const total=d.sessions.reduce((a,s)=>a+(s.total||0),0),rem=d.sessions.reduce((a,s)=>a+s.remaining,0),rolled=d.sessions[0].total!==null,worked=total-rem;return {total,rem,rolled,worked,done:rolled&&rem===0,cls:rolled&&rem===0?'done':worked>0?'partial':d.date<now?'overdue':rolled?'partial':''}}
+function stats(g){
+  let total=0,remain=0,done=0,rolls=0,diceTotal=0,diceRemain=0,extraTotal=0,extraRemain=0,maxRoll=0,maxRollDate=null;
+  for(const d of g.days){
+    const st=dayState(d),main=d.sessions[0];
+    total+=st.total;remain+=st.rem;done+=st.done?1:0;
+    if(st.rolled){rolls++;diceTotal+=main.total;diceRemain+=main.remaining;if(main.total>maxRoll){maxRoll=main.total;maxRollDate=d.date}}
+    for(const s of d.sessions.slice(1)){if(s.total!==null){extraTotal+=s.total;extraRemain+=s.remaining}}
+  }
+  const worked=total-remain,days=g.days.length;
+  return {total,remain,done,worked,days,rolls,diceTotal,diceRemain,diceWorked:diceTotal-diceRemain,extraTotal,extraRemain,extraWorked:extraTotal-extraRemain,maxRoll,maxRollDate,averageDay:days?worked/days:0};
+}
+function overallStats(games){
+  const out={games:games.length,finished:0,days:0,daysDone:0,total:0,remain:0,worked:0,rolls:0,maxDays:0,maxDaysGame:null,maxWorked:0,maxWorkedGame:null,maxRoll:0,maxRollDate:null,maxRollGame:null};
+  for(const g of games){
+    const s=stats(g);
+    out.finished+=g.completedAt!==null?1:0;out.days+=s.days;out.daysDone+=s.done;out.total+=s.total;out.remain+=s.remain;out.worked+=s.worked;out.rolls+=s.rolls;
+    if(s.days>out.maxDays){out.maxDays=s.days;out.maxDaysGame=g}
+    if(s.worked>out.maxWorked){out.maxWorked=s.worked;out.maxWorkedGame=g}
+    if(s.maxRoll>out.maxRoll){out.maxRoll=s.maxRoll;out.maxRollDate=s.maxRollDate;out.maxRollGame=g}
+  }
+  out.averageGame=out.games?out.worked/out.games:0;
+  out.averageDay=out.days?out.worked/out.days:0;
+  return out;
+}
+const statTile=(label,value,cls='')=>'<div class="stat"><span class="small">'+esc(label)+'</span><strong class="'+cls+'">'+esc(value)+'</strong></div>';
+const metric=(label,value,note='')=>'<div class="metric-row"><span>'+esc(label)+'</span><span class="metric-value">'+esc(value)+(note?'<span class="metric-note">'+esc(note)+'</span>':'')+'</span></div>';
+const gameDates=g=>fullDate(g.days[0].date)+' – '+fullDate(g.days.at(-1).date);
+const timeProgress=(worked,total)=>'<div class="progress" role="progressbar" aria-label="Temps effectué sur le temps prévu connu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+(total?Math.round(worked/total*100):0)+'"><span style="width:'+(total?clamp(worked/total*100,0,100):0)+'%"></span></div>';
+function gameSummaryCard(g,s=stats(g)){
+  return '<button type="button" class="card summary-card" data-action="game-summary" data-id="'+esc(g.id)+'"><div class="row">'+
+    '<span class="debt-icon" style="color:var(--green);background:#10b98117">'+ic('history')+'</span>'+
+    '<span class="grow"><strong>Bilan de la partie</strong><br><span class="small">Temps effectué cumulé</span></span>'+
+    '<span class="summary-value">'+durationFmt(s.worked)+'</span>'+ic('right')+'</div>'+
+    timeProgress(s.worked,s.total)+'<span class="small">'+durationFmt(s.worked)+' sur '+durationFmt(s.total)+' prévu'+(s.rolls<s.days?' à ce jour':'')+' · '+s.done+'/'+s.days+' jours effectués</span></button>';
+}
+function gameSummary(g){
+  const s=stats(g),pending=s.days-s.rolls;
+  const row=(name,total,worked,remain)=>'<tr><td>'+name+'</td><td>'+durationFmt(total)+'</td><td class="green">'+durationFmt(worked)+'</td><td>'+durationFmt(remain)+'</td></tr>';
+  const content='<div class="stack"><p class="small">'+gameDates(g)+' · '+s.days+' jour'+(s.days===1?'':'s')+' · '+(g.completedAt?'Terminée':'En cours')+'</p>'+
+    '<div class="summary-hero"><span class="small">Temps total effectué</span><strong class="total">'+durationFmt(s.worked)+'</strong></div>'+
+    timeProgress(s.worked,s.total)+'<div class="statgrid">'+statTile('Temps prévu connu',durationFmt(s.total))+statTile('Temps restant connu',durationFmt(s.remain),'orange')+statTile('Dont à rattraper',durationFmt(debtTotal(g)),'orange')+statTile('Jours effectués',s.done+' / '+s.days,'green')+'</div>'+
+    (pending?'<p class="notice warn">'+pending+' tirage'+(pending===1?'':'s')+' encore à terminer : le total prévu est provisoire. Les sessions supplémentaires déjà programmées sont incluses.</p>':'')+
+    '<div class="divider"></div><h3>Répartition du temps</h3><table class="stats-table"><thead><tr><th scope="col">Session</th><th scope="col">Prévu</th><th scope="col">Effectué</th><th scope="col">Restant</th></tr></thead><tbody>'+row('Dés',s.diceTotal,s.diceWorked,s.diceRemain)+row('Sessions supplémentaires',s.extraTotal,s.extraWorked,s.extraRemain)+'</tbody></table>'+
+    '<div class="divider"></div>'+metric('Moyenne / jour programmé',durationFmt(s.averageDay))+metric('Tirages terminés',s.rolls+' / '+s.days)+metric('Plus gros tirage',s.maxRoll?durationFmt(s.maxRoll):'—',s.maxRollDate?fullDate(s.maxRollDate):'')+
+    '<p class="small">La moyenne répartit le temps effectué sur toute la durée prévue de la partie. Le rattrapage est inclus dans le temps effectué, sans être compté deux fois.</p>'+btn('Fermer','close-modal','secondary full')+'</div>';
+  showDialog('summary',dh('Bilan de la partie')+content);
+}
+function overallSummary(games){
+  if(!games.length)return '';
+  const s=overallStats(games);
+  return '<section class="card stack"><h2>Statistiques générales</h2><div class="summary-hero"><span class="small">Temps total effectué · toutes les parties</span><strong class="total">'+durationFmt(s.worked)+'</strong></div>'+
+    '<div class="statgrid">'+statTile('Parties enregistrées',String(s.games))+statTile('Parties terminées',String(s.finished),'green')+statTile('Jours programmés',String(s.days))+statTile('Jours effectués',String(s.daysDone),'green')+'</div>'+
+    '<details class="stats-detail"><summary>Temps moyens et records</summary><div class="stack">'+metric('Temps prévu connu',durationFmt(s.total))+metric('Temps restant connu',durationFmt(s.remain))+
+    metric('Temps moyen / partie',durationFmt(s.averageGame))+metric('Temps moyen / jour programmé',durationFmt(s.averageDay))+
+    '<div class="divider"></div><h3>Records</h3>'+metric('Partie la plus longue',s.maxDays+' jour'+(s.maxDays===1?'':'s'),s.maxDaysGame?gameDates(s.maxDaysGame):'')+
+    metric('Partie avec le plus de temps effectué',s.maxWorked?durationFmt(s.maxWorked):'—',s.maxWorkedGame?gameDates(s.maxWorkedGame):'')+
+    metric('Plus gros tirage',s.maxRoll?durationFmt(s.maxRoll):'—',s.maxRollDate?fullDate(s.maxRollDate):'')+
+    '<p class="small">Les statistiques incluent les parties en cours et terminées. Les moyennes portent sur toutes les parties ou journées programmées ; seuls les tirages réalisés et les sessions fixes sont inclus dans le temps prévu connu.</p></div></details></section>';
+}
+function validRule(r){return r&&typeof r.id==='string'&&Object.hasOwn(TYPES,r.type)&&Array.isArray(r.extras)&&r.extras.length>=1&&r.extras.length<=MAX_EXTRAS&&r.extras.every(m=>int(m,1,MAX_EXTRA_MIN))&&(r.type==='weekend'?Array.isArray(r.weekdays)&&r.weekdays.length>=1&&r.weekdays.every(x=>x===0||x===6):validDate(r.start)&&validDate(r.end)&&r.start<=r.end&&(r.type==='vacation'||r.start===r.end))}
+function validConfig(c){return c&&validDate(c.start)&&['fixed','random'].includes(c.durationMode)&&int(c.days,1,30)&&int(c.minDays,1,30)&&int(c.maxDays,c.minDays,30)&&['fixed','game','daily'].includes(c.diceMode)&&int(c.dice,1,3)&&typeof c.mult==='boolean'&&Array.isArray(c.rules)&&c.rules.length<=1000&&c.rules.every(validRule)&&new Set(c.rules.map(r=>r.id)).size===c.rules.length}
+function validGame(g){if(!g||typeof g.id!=='string'||!Number.isFinite(g.createdAt)||!(g.completedAt===null||Number.isFinite(g.completedAt))||!validConfig(g.config)||!Array.isArray(g.days)||g.days.length<1||g.days.length>MAX_DAYS||!Array.isArray(g.extensions)||g.extensions.some(e=>!e||!int(e.days,1,30)||!Number.isFinite(e.at)))return false;
+if(g.config.diceMode==='daily'?g.diceCount!==null:!int(g.diceCount,1,3))return false;
+for(let i=0;i<g.days.length;i++){let d=g.days[i];if(!d||d.date!==addDays(g.config.start,i)||!validDate(d.date)||typeof d.profile!=='string'||!(d.count===null||int(d.count,1,3))||!Array.isArray(d.values)||d.values.some(v=>!int(v,1,6))||(d.values.length!==0&&d.values.length!==d.count)||(!g.config.mult&&d.multFace!==null)||!(d.multFace===null||int(d.multFace,1,6))||(d.multFace!==null&&!d.values.length)||!Array.isArray(d.sessions)||d.sessions.length<1||d.sessions.length>MAX_EXTRAS+1)return false;
+if(g.config.diceMode!=='daily'&&d.count!==g.diceCount)return false;if(d.values.length&&d.count===null)return false;let mainTotal=d.values.length&&(!g.config.mult||d.multFace!==null)?d.values.reduce((a,b)=>a+b,0)*(g.config.mult?MULT[d.multFace-1]:1)*60:null;
+for(let j=0;j<d.sessions.length;j++){let s=d.sessions[j];if(!s||s.id!==d.date+(j?':extra:'+(j-1):':main')||typeof s.label!=='string'||typeof s.deferred!=='boolean'||(j===0?s.total!==mainTotal:!int(s.total,60,MAX_EXTRA_MIN*60)||s.total%60!==0)||!int(s.remaining,0,s.total??0))return false}
+}return true}
+function validState(s){if(!s||s.version!==VERSION||typeof s.sound!=='boolean'||!Array.isArray(s.games)||!s.games.every(validGame)||new Set(s.games.map(g=>g.id)).size!==s.games.length||!Array.isArray(s.templates)||s.templates.some(t=>!t||typeof t.id!=='string'||typeof t.name!=='string'||!validConfig(t.config))||!(s.activeId===null||s.games.some(g=>g.id===s.activeId))||!s.selected||typeof s.selected!=='object'||Array.isArray(s.selected)||Object.entries(s.selected).some(([id,date])=>!s.games.some(g=>g.id===id&&g.days.some(d=>d.date===date)))||new Set(s.templates.map(t=>t.id)).size!==s.templates.length)return false;
+if(s.timer!==null){let t=s.timer,g=s.games.find(g=>g.id===t?.gameId);if(!g||g.completedAt!==null||!Array.isArray(t.ids)||!t.ids.length||new Set(t.ids).size!==t.ids.length||t.ids.some(id=>!findSession(g,id)||findSession(g,id).total===null)||typeof t.title!=='string'||!int(t.total,1,Number.MAX_SAFE_INTEGER)||!int(t.left,1,t.total)||!(t.started===null||Number.isFinite(t.started))||t.left>t.ids.reduce((a,id)=>a+findSession(g,id).remaining,0))return false}return true}
+const freshState=()=>({version:VERSION,sound:true,games:[],activeId:null,templates:[],timer:null,selected:{}});
+let storageError=false,loadError=false;
+function load(){try{let raw=localStorage.getItem(KEY);if(!raw)return freshState();let data=JSON.parse(raw);if(!validState(data)){loadError=true;return freshState()}return data}catch(e){storageError=true;return freshState()}}
+let state=load(),screen=state.activeId?'game':'settings',draft=freshConfig(),creating=!state.activeId,rolling=false,modalKind=null,ruleDraft=null,ruleContext=null,editSessionId=null,extendMode='fixed',selectedId=null,toastTimeout=null,tickInterval=null,wakeLock=null,focusReturn=null,confirmAction=null,catchupSeconds=0,knownToday=today();
+function game(){return state.games.find(g=>g.id===state.activeId)||null}
+function defaultIndex(g){const t=today();if(t<=g.days[0].date)return 0;if(t>=g.days.at(-1).date)return g.days.length-1;return g.days.findIndex(d=>d.date===t)}
+function currentIndex(g){const id=state.selected?.[g.id],i=g.days.findIndex(d=>d.date===id);return i>=0?i:defaultIndex(g)}
+function currentDay(){let g=game();return g?g.days[currentIndex(g)]:null}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));storageError=false}catch(e){storageError=true}const a=$('storage-alert');if(a)a.className='storage-alert'+(storageError||loadError?' visible':'')}
+function toast(msg){const e=$('toast');e.textContent=msg;e.classList.add('show');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>e.classList.remove('show'),2600)}
+function selectDay(i){let g=game();if(!g)return;state.selected??={};state.selected[g.id]=g.days[clamp(i,0,g.days.length-1)].date;save();render()}
+let audioCtx=null;
+function playSound(type){if(!state.sound)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx??=new AC();const ctx=audioCtx;if(ctx.state!=='running')ctx.resume().catch(()=>{});let t=ctx.currentTime;const pattern=type==='alarm'?[[680,0,.2],[680,.27,.2],[900,.54,.32]]:type==='roll'?[[185,0,.065],[230,.08,.07],[175,.16,.07]]:[[520,0,.08],[770,.09,.13]];for(let [f,delay,d] of pattern){let o=ctx.createOscillator(),v=ctx.createGain();o.type='sine';o.frequency.value=f;v.gain.setValueAtTime(.001,t+delay);v.gain.exponentialRampToValueAtTime(.08,t+delay+.015);v.gain.exponentialRampToValueAtTime(.001,t+delay+d);o.connect(v);v.connect(ctx.destination);o.start(t+delay);o.stop(t+delay+d+.02)}}catch(e){}}
+function die(value,idx,mult=false){let faces='';for(let f=1;f<=6;f++){const body=mult?'×'+MULT[f-1]:'<div class="pips">'+Array.from({length:9},(_,i)=>'<span class="pip '+(PIPS[f].includes(i)?'on':'')+'"></span>').join('')+'</div>';faces+='<div class="face f'+f+'">'+body+'</div>'}return '<div class="scene" aria-label="'+(mult?'Multiplicateur ': 'Dé ')+(value?(mult?'×'+MULT[value-1]:value):'non lancé')+'"><div class="cube '+(mult?'mult':'classic')+'" style="--i:'+idx+';transform:'+(value?ROT[value]:'rotateX(-17deg) rotateY('+(idx%2?'-23':'23')+'deg)')+'">'+faces+'</div></div>'}
+function dicePanel(g,d){let s=d.sessions[0],sum=d.values.reduce((a,b)=>a+b,0),count=d.count??2,n=d.values.length?d.values.length:count,visual=Array.from({length:n},(_,i)=>die(d.values[i],i)).join('');if(g.config.mult)visual+='<span class="times">×</span>'+die(d.multFace,n,true);
+let label=!d.values.length?'Lancer les dés':s.total===null?'Lancer le multiplicateur':s.remaining>0?'Lancer le chrono':'Session effectuée';
+let result=s.total!==null?minsec(s.total):d.values.length?sum+' × ?':'—';
+let sub=s.total!==null?(s.remaining===0?'Temps entièrement effectué':minsec(s.remaining)+' restant'+(s.remaining!==s.total?' · '+minsec(s.total-s.remaining)+' effectué':'')):d.count===null?'Nombre de dés aléatoire : 1 à 3':d.values.length?'Somme des dés classiques':count+' dé'+(count===1?'':'s')+(g.config.mult?' + multiplicateur':'');
+return '<section class="dice-stage"><div class="dice-row" id="dice-row">'+visual+'</div><div class="result" id="roll-result">'+result+'</div><div class="result-sub">'+esc(sub)+'</div>'+btn(label,'main','primary',g.completedAt||s.total!==null&&!s.remaining?'disabled':'')+(s.total!==null&&!g.completedAt?'<button type="button" class="link" data-action="edit-session" data-id="'+esc(s.id)+'">Modifier le temps restant</button>':'')+'</section>'}
+function calendar(g,d){let n=g.days.length;return '<section class="card"><div class="cardtitle"><h3>Calendrier</h3><span class="small">'+fullDate(g.days[0].date)+' – '+fullDate(g.days.at(-1).date)+'</span></div><div class="calendar" style="--cols:'+Math.min(7,n)+'">'+g.days.map((x,i)=>{let st=dayState(x),cls=['day',st.cls,x.date===d.date?'selected':'',x.date===today()?'today':'',i===n-1?'final':'',x.profile?'special':''].join(' '),amount=st.rolled?(st.done?compact(st.total):compact(st.rem)):(x.values.length?'× ?':x.date<today()?'À lancer':'');return '<button class="'+cls+'" data-action="select-day" data-index="'+i+'" aria-pressed="'+(x.date===d.date)+'" aria-label="'+esc(longDate(x.date)+' · J-'+(n-i)+(amount?' · '+amount:''))+'"><span class="num">'+(n-i)+'</span><span class="actual">'+shortDate(x.date)+'</span><span class="amount">'+(amount||'&nbsp;')+'</span></button>'}).join('')+'</div><div class="calendar-caption"><span><span class="dot" style="background:var(--gold)"></span> Aujourd’hui</span><span>Vert : terminé · Ambre : restant</span></div></section>'}
+function debtCard(g){let d=debtTotal(g);return '<button class="card debt-card" data-action="debt-screen"><span class="debt-icon">'+ic('hourglass')+'</span><span class="grow"><strong>Temps à rattraper</strong><br><span class="small">Sessions reportées et jours passés</span></span><span class="value">'+minsec(d)+'</span>'+ic('right')+'</button>'}
+function gamePage(g){let d=currentDay(),i=currentIndex(g),st=stats(g);return '<div class="stack"><div class="datebar">'+iconBtn('left','prev','Jour précédent',i===0?'disabled':'')+'<div class="grow"><h1>'+longDate(d.date)+'</h1><div class="date-kicker">J-'+(g.days.length-i)+' <span class="dot"></span> '+(d.date===today()?'Aujourd’hui':localDate(d.date).getFullYear())+(d.profile?' <span class="dot"></span> '+esc(d.profile):'')+'</div></div>'+iconBtn('right','next','Jour suivant',i===g.days.length-1?'disabled':'')+'</div>'+dicePanel(g,d)+(d.sessions.length>1?'<button class="btn full secondary" data-action="sessions">'+ic('clock')+' '+d.sessions.length+' sessions ce jour '+ic('right')+'</button>':'')+debtCard(g)+gameSummaryCard(g,st)+calendar(g,d)+'<div class="row between"><span class="small">'+st.done+' / '+g.days.length+' journées effectuées</span><button class="link" data-action="today">Jour actuel</button></div>'+finishPanel(g)+'</div>'}
+function progressBar(s){let p=s.total?100*(s.total-s.remaining)/s.total:0;return '<div class="progress" aria-label="'+Math.round(p)+' % effectué"><span style="width:'+p+'%"></span></div>'}
+function sessionCard(g,d,s,i){let ready=s.total!==null,done=ready&&s.remaining===0,readonly=!!g.completedAt,info=!ready?'Tirage à effectuer':done?'Entièrement effectuée':isDebt(d,s)?'Dans le temps à rattraper':minsec(s.remaining)+' restant'+(s.remaining!==s.total?' · '+minsec(s.total-s.remaining)+' effectué':'');return '<div class="session"><div class="session-head"><span class="session-index">'+(i===0?ic('dice'):i+1)+'</span><div class="grow"><h3>'+esc(s.label)+'</h3><div class="small '+(done?'green':'')+'">'+info+'</div></div><div class="value '+(done?'green':'gold')+'">'+(ready?minsec(s.total):'—')+'</div></div>'+(ready?progressBar(s):'')+(!ready?btn('Effectuer le tirage','go-roll','secondary full'):readonly?'':'<div class="row wrap">'+(done?'':btn(ic('clock')+' Chrono','timer','primary grow','data-id="'+esc(s.id)+'"'))+btn(ic('edit')+' Temps restant','edit-session','secondary grow','data-id="'+esc(s.id)+'"')+'</div>')+(ready&&!done&&!readonly&&d.date>=today()?btn(s.deferred?'Retirer du rattrapage':'Reporter au rattrapage','defer','ghost compact full','data-id="'+esc(s.id)+'"'):'')+'</div>'}
+function sessionsPage(g){let d=currentDay(),i=currentIndex(g),debt=debtTotal(g),entries=debtEntries(g),unrolled=g.days.filter(x=>x.date<today()&&x.sessions[0].total===null).length;return '<div class="stack"><div class="screen-header"><h1>Sessions</h1></div><section class="card stack"><div class="datebar">'+iconBtn('left','prev','Jour précédent',i===0?'disabled':'')+'<div class="grow"><h2 style="font-size:18px">'+longDate(d.date)+'</h2><div class="small">J-'+(g.days.length-i)+(d.profile?' · '+esc(d.profile):'')+'</div></div>'+iconBtn('right','next','Jour suivant',i===g.days.length-1?'disabled':'')+'</div>'+d.sessions.map((s,i)=>sessionCard(g,d,s,i)).join('')+'</section><section id="debt-area" class="card stack"><div class="row between"><div><h2>Rattrapage</h2><p class="small" style="margin-top:5px">Solde à effectuer</p></div><strong class="result" style="font-size:29px;min-height:0">'+minsec(debt)+'</strong></div>'+(unrolled?'<div class="notice warn">'+unrolled+' journée'+(unrolled>1?'s passées ont':' passée a')+' encore un tirage à effectuer. Le temps correspondant n’est pas encore connu.</div>':'')+(debt>0&&!g.completedAt?btn(ic('clock')+' Rattraper du temps','catchup','primary full'):'')+(entries.length?'<div class="divider"></div>'+entries.map(({d,s})=>'<div class="row between"><div class="grow"><strong style="font-size:13px">'+shortDate(d.date)+' · '+esc(s.label)+'</strong></div><span class="orange">'+minsec(s.remaining)+'</span></div>').join(''):'<p class="small">Aucun temps à rattraper.</p>')+'</section>'+finishPanel(g)+'</div>'}
+function finishPanel(g){if(g.completedAt)return '<section class="card end-state row">'+ic('check')+'<div class="grow"><strong>Partie terminée</strong><p class="small">Toutes les sessions ont été effectuées.</p></div></section>';if(readyToFinish(g))return '<section class="card stack end-state"><h2 class="green">Tout est effectué</h2><p class="small">La partie peut être clôturée.</p>'+btn(ic('flag')+' Terminer la partie','finish','primary full')+'</section>';if(today()>=g.days.at(-1).date)return '<section class="card stack"><div class="row"><span class="gold">'+ic('flag')+'</span><h3>Dernier jour atteint</h3></div><p class="small">'+(missingRolls(g)?missingRolls(g)+' tirage(s) à terminer. ':'')+(outstanding(g)?minsec(outstanding(g))+' à effectuer.':'')+' La partie reste ouverte.</p></section>';return ''}
+function seg(field,options,value){return '<div class="seg" role="group">'+options.map(([v,l])=>'<button type="button" class="'+(String(v)===String(value)?'active':'')+'" aria-pressed="'+(String(v)===String(value))+'" data-action="segment" data-field="'+field+'" data-value="'+v+'">'+l+'</button>').join('')+'</div>'}
+function field(label,id,type,value,attrs=''){return '<label class="field"><span class="label">'+label+'</span><input id="'+id+'" data-field="'+id+'" type="'+type+'" value="'+esc(value)+'" '+attrs+'></label>'}
+function ruleSummary(r){if(r.type==='weekend')return [r.weekdays.includes(6)?'Samedi':'',r.weekdays.includes(0)?'Dimanche':''].filter(Boolean).join(' et ');return r.start===r.end?fullDate(r.start):fullDate(r.start)+' – '+fullDate(r.end)}
+function rulesList(rules,ctx,readonly=false){return (rules.length?rules.map(r=>'<div class="rule"><span class="gold">'+ic('calendar')+'</span><div class="grow"><h3>'+TYPES[r.type]+'</h3><div class="small">'+esc(ruleSummary(r))+' · '+r.extras.map(m=>m+' min').join(' + ')+'</div></div>'+(!readonly?iconBtn('edit','edit-rule','Modifier la règle','data-context="'+ctx+'" data-id="'+esc(r.id)+'"'):'')+'</div>').join(''):'<p class="small">Aucune journée spéciale.</p>')+(!readonly?btn(ic('plus')+' Ajouter une règle','add-rule','secondary full','data-context="'+ctx+'"'):'')+'<p class="small">Si plusieurs règles coïncident, priorité à la date personnalisée, puis aux vacances, jours fériés et week-ends. À priorité égale, la dernière règle s’applique.</p>'}
+function createPage(){let c=draft;return '<div class="stack"><div class="screen-header"><h1>Nouvelle partie</h1><p>Choisis les règles avant de lancer les dés.</p></div><section class="card stack"><h2>Calendrier</h2>'+field('Date de début','start','date',c.start,'min="1900-01-01" max="9999-11-30"')+'<div><span class="label">Durée de la partie</span>'+seg('durationMode',[['fixed','Fixe'],['random','Aléatoire']],c.durationMode)+'</div>'+(c.durationMode==='fixed'?field('Nombre de jours','days','number',c.days,'min="1" max="30" step="1" inputmode="numeric"'):'<div class="fields">'+field('Minimum','minDays','number',c.minDays,'min="1" max="30" step="1" inputmode="numeric"')+field('Maximum','maxDays','number',c.maxDays,'min="1" max="30" step="1" inputmode="numeric"')+'</div><p class="small">Le nombre de jours est révélé dès la création.</p>')+'</section><section class="card stack"><h2>Dés</h2><span class="label">Nombre de dés classiques</span>'+seg('diceMode',[['fixed','Fixe'],['game','Aléatoire / partie'],['daily','Aléatoire / jour']],c.diceMode)+(c.diceMode==='fixed'?seg('dice',[[1,'1 dé'],[2,'2 dés'],[3,'3 dés']],c.dice):'<p class="small">Entre 1 et 3 dés '+(c.diceMode==='game'?'pour toute la partie.':'à chaque nouveau jour.')+'</p>')+'<div class="divider"></div><label class="switch"><div><strong>Dé multiplicateur</strong><p class="small" style="margin-top:4px">×1 (3 faces), ×2 (2 faces), ×3 (1 face)</p></div><input data-field="mult" type="checkbox" '+(c.mult?'checked':'')+'></label></section><section class="card stack"><h2>Journées spéciales</h2><p class="small">Des sessions fixes s’ajoutent au tirage quotidien.</p>'+rulesList(c.rules,'draft')+'</section>'+btn('Créer la partie','create-game','primary full')+btn(gamesExist()?'Annuler':'Voir les parties','cancel-create','ghost full')+'</div>'}
+const gamesExist=()=>state.games.length>0;
+function settingsPage(g){if(creating||!g)return createPage();let c=g.config;return '<div class="stack"><div class="screen-header"><h1>Paramètres</h1><p>Partie du '+fullDate(g.days[0].date)+' au '+fullDate(g.days.at(-1).date)+'</p></div><section class="card stack"><h2>Partie en cours</h2><div class="statgrid"><div class="stat"><span class="small">Durée</span><strong>'+g.days.length+' j</strong></div><div class="stat"><span class="small">Nombre de dés</span><strong>'+(c.diceMode==='daily'?'1–3':g.diceCount)+'</strong></div></div><div class="row between"><span>Multiplicateur</span><strong>'+(c.mult?'Activé':'Désactivé')+'</strong></div>'+(!g.completedAt?btn(ic('plus')+' Prolonger la partie','extend','secondary full'):'<div class="notice">Cette partie est terminée.</div>')+'</section><section class="card stack"><h2>Journées spéciales</h2><p class="small">Les modifications ne concernent que les dates futures. Les sessions supplémentaires déjà entamées restent inchangées.</p>'+rulesList(c.rules,'game',!!g.completedAt)+'</section><section class="card stack"><h2>Modèles et sauvegarde</h2>'+btn(ic('bookmark')+' Enregistrer comme modèle','save-template','secondary full')+btn(ic('plus')+' Nouvelle partie','new-game','primary full')+btn(ic('download')+' Exporter les données','export','secondary full')+btn(ic('upload')+' Importer une sauvegarde','import','secondary full')+'<label class="switch"><strong>Effets sonores</strong><input type="checkbox" data-field="sound" '+(state.sound?'checked':'')+'></label><p class="small">Les données sont enregistrées dans ce navigateur. Exporte régulièrement une sauvegarde.</p></section></div>'}
+function historyPage(){return '<div class="stack"><div class="screen-header"><h1>Historique</h1><p>Retrouve tes parties et leurs bilans cumulés.</p></div>'+overallSummary(state.games)+'<section class="card stack"><div class="row between"><h2>Parties</h2>'+btn(ic('plus')+' Nouvelle','new-game','primary compact')+'</div>'+(state.games.length?[...state.games].reverse().map(g=>{const s=stats(g);return '<div class="session"><div class="row between"><div class="grow"><h3>'+fullDate(g.days[0].date)+' – '+fullDate(g.days.at(-1).date)+'</h3><p class="small">'+g.days.length+' jours · '+s.done+' terminés</p></div><span class="'+(g.completedAt?'green':'gold')+' small">'+(g.completedAt?'Terminée':g.id===state.activeId?'Active':'En cours')+'</span></div><div class="history-time"><strong>'+durationFmt(s.worked)+' effectué</strong><span>sur '+durationFmt(s.total)+(s.rolls<s.days?' connu':' prévu')+'</span></div>'+timeProgress(s.worked,s.total)+'<div class="row">'+btn('Bilan','game-summary','secondary grow','data-id="'+esc(g.id)+'"')+btn('Ouvrir','open-game','secondary grow','data-id="'+esc(g.id)+'"')+iconBtn('trash','delete-game','Supprimer la partie','data-id="'+esc(g.id)+'"')+'</div></div>'}).join(''):'<div class="empty">Aucune partie enregistrée.</div>')+'</section><section class="card stack"><h2>Modèles</h2>'+(state.templates.length?state.templates.map(t=>'<div class="rule"><span class="gold">'+ic('bookmark')+'</span><div class="grow"><h3>'+esc(t.name)+'</h3><p class="small">'+(t.config.durationMode==='random'?t.config.minDays+'–'+t.config.maxDays:t.config.days)+' jours · '+(t.config.diceMode==='fixed'?t.config.dice+' dé(s)':'Dés aléatoires')+'</p></div>'+btn('Utiliser','use-template','secondary compact','data-id="'+esc(t.id)+'"')+iconBtn('trash','delete-template','Supprimer le modèle','data-id="'+esc(t.id)+'"')+'</div>').join(''):'<div class="empty">Enregistre une configuration depuis les paramètres pour la réutiliser.</div>')+'</section><section class="card stack"><h2>Sauvegarde</h2>'+btn(ic('download')+' Exporter les données','export','secondary full')+btn(ic('upload')+' Importer une sauvegarde','import','secondary full')+'</section></div>'}
+function render(){const g=game();if(!g&&['game','sessions'].includes(screen)){screen='settings';creating=true}if(!g&&screen==='settings')creating=true;let body=screen==='game'&&g?gamePage(g):screen==='sessions'&&g?sessionsPage(g):screen==='history'?historyPage():settingsPage(g);$('root').innerHTML='<div class="topbar"><div class="brand"><span class="brand-mark">'+ic('dice')+'</span><span>Calendrier des dés <span class="small">V1.2</span></span></div>'+iconBtn(state.sound?'volume':'mute','sound',state.sound?'Couper les sons':'Activer les sons')+'</div><div id="storage-alert" class="storage-alert'+(storageError||loadError?' visible':'')+'">'+(loadError?'Sauvegarde précédente illisible. Importe une sauvegarde valide si tu en possèdes une.':'Le stockage local est indisponible. Exporte les données pour ne pas les perdre.')+'</div><div id="pwa-banner" class="pwa-banner" hidden></div>'+body+(screen==='settings'?'<div id="pwa-panel" class="card stack" style="margin-top:14px"></div>':'');
+$('nav').innerHTML=[['game','dice','Partie'],['sessions','clock','Sessions'],['settings','settings','Paramètres'],['history','history','Historique']].map(([s,i,l])=>'<button data-action="nav" data-screen="'+s+'" class="'+(screen===s?'active':'')+'" '+(screen===s?'aria-current="page"':'')+' '+(!g&&['game','sessions'].includes(s)?'disabled':'')+'>'+ic(i)+'<span>'+l+'</span></button>').join('');drawPWA();}
+const pwa={registration:null,waiting:null,cacheReady:null,cacheVersion:null,requestedReload:false,installing:false,checking:false,lastCheck:0,error:'',supported:false,checkSeq:0};
+function isStandalone(){return navigator.standalone===true||window.matchMedia?.('(display-mode: standalone)').matches===true}
+function pwaOnline(){return navigator.onLine!==false}
+function pwaWaiting(){return pwa.registration?.waiting||pwa.waiting}
+function drawPWA(){
+  const banner=$('pwa-banner'),panel=$('pwa-panel'),waiting=pwaWaiting(),online=pwaOnline();
+  if(banner){
+    const showUpdate=!!waiting&&!pwa.requestedReload;
+    banner.hidden=!(showUpdate||pwa.requestedReload||!online||pwa.installing);
+    banner.className='pwa-banner'+(showUpdate?' update':'');
+    if(showUpdate)banner.innerHTML='<div class="row"><div class="grow"><strong>Nouvelle version disponible</strong><br><span>Applique-la quand ta session est terminée.</span></div>'+btn('Actualiser','pwa-update','primary compact')+'</div>';
+    else if(pwa.requestedReload)banner.textContent='Mise à jour en cours…';
+    else if(!online)banner.textContent=pwa.cacheReady===true?'Hors connexion · Tu peux continuer à jouer.':'Hors connexion · Le cache de l’application n’a pas encore été confirmé.';
+    else if(pwa.installing)banner.textContent='Préparation du mode hors ligne…';
+    else banner.innerHTML='';
+  }
+  if(panel){
+    let label=pwa.cacheReady===true?'Disponible hors ligne':pwa.cacheReady===false?'Cache incomplet':pwa.supported?'Vérification du cache…':'Hors ligne non disponible ici';
+    if(pwa.error&&pwa.cacheReady!==true)label='Mode hors ligne non confirmé';
+    const pageStatus=isStandalone()?'Application installée':'Ouverture dans le navigateur';
+    panel.innerHTML='<h2>Application</h2><div class="row"><span class="pwa-dot '+(pwa.cacheReady===true?'ready':pwa.cacheReady===false||pwa.error?'warn':'')+'"></span><div class="grow pwa-status"><strong>'+label+'</strong><br>'+pageStatus+' · V'+APP_VERSION.replace(/\.0$/,'')+'</div></div>'+
+      (pwa.cacheReady!==true?'<p class="small">'+(pwa.error?esc(pwa.error):'Une première ouverture avec Internet est nécessaire pour enregistrer les fichiers.')+'</p>':'<p class="small">Les fichiers nécessaires sont en cache. Les parties restent sauvegardées dans cet appareil.</p>')+
+      (!isStandalone()?'<div class="notice">Sur iPhone : dans Safari, utilise Partager → Sur l’écran d’accueil, puis ouvre l’icône une première fois avec Internet.</div>':'')+
+      (waiting?btn('Installer la mise à jour','pwa-update','primary full'):'')+
+      (pwa.registration?btn(pwa.checking?'Vérification…':'Vérifier les mises à jour','pwa-check','secondary full',pwa.checking?'disabled':''):'')+
+      '<p class="small">Une connexion est nécessaire pour recevoir les nouvelles versions. Pense à exporter tes parties régulièrement.</p>';
+  }
+}
+function verifyOffline(){
+  if(!pwa.supported)return;
+  const controller=navigator.serviceWorker.controller;
+  if(!controller){pwa.cacheReady=null;drawPWA();return}
+  if(typeof MessageChannel==='undefined'){pwa.cacheReady=null;drawPWA();return}
+  const seq=++pwa.checkSeq,channel=new MessageChannel();
+  const finish=(ready,version=null)=>{clearTimeout(timeout);channel.port1.close();if(seq!==pwa.checkSeq)return;pwa.cacheReady=ready;pwa.cacheVersion=version;drawPWA()};
+  const timeout=setTimeout(()=>finish(null),8000);
+  channel.port1.onmessage=e=>{if(e.data?.type==='CACHE_STATUS')finish(e.data.ready===true,e.data.version)};
+  try{controller.postMessage({type:'CHECK_CACHE'},[channel.port2])}catch(_){finish(null)}
+}
+function trackWorker(worker){
+  if(!worker)return;
+  const changed=()=>{
+    if(worker.state==='installing'){pwa.installing=!navigator.serviceWorker.controller;drawPWA()}
+    if(worker.state==='installed'){
+      pwa.installing=false;
+      if(navigator.serviceWorker.controller){pwa.waiting=worker;drawPWA()}
+      else{drawPWA();verifyOffline()}
+    }
+    if(worker.state==='activated'){pwa.installing=false;pwa.waiting=null;drawPWA();verifyOffline()}
+    if(worker.state==='redundant'){pwa.installing=false;if(pwa.waiting===worker)pwa.waiting=null;drawPWA()}
+  };
+  worker.addEventListener('statechange',changed);changed();
+}
+async function checkPWAUpdate(manual=false){
+  if(!pwa.supported||!pwa.registration)return;
+  if(pwa.checking)return;
+  if(!pwaOnline()){if(manual){toast('Reconnecte-toi à Internet pour vérifier les mises à jour.');verifyOffline()}return}
+  if(!manual&&Date.now()-pwa.lastCheck<30000)return;
+  pwa.lastCheck=Date.now();pwa.checking=true;drawPWA();
+  try{
+    await pwa.registration.update();
+    if(pwa.registration.waiting)pwa.waiting=pwa.registration.waiting;
+    if(manual)toast(pwaWaiting()?'Une mise à jour est disponible.':pwa.registration.installing?'Une version est en cours de vérification.':'Vérification terminée.');
+  }catch(_){if(manual)toast('La vérification n’a pas abouti. Réessaie plus tard.')}
+  finally{pwa.checking=false;drawPWA();verifyOffline()}
+}
+function applyPWAUpdate(){
+  if(state.timer){toast('Arrête ou termine le chronomètre avant d’actualiser.');return}
+  const worker=pwaWaiting();if(!worker){toast('Aucune mise à jour disponible.');return}
+  confirmBox('Actualiser l’application','Tes parties enregistrées sont conservées. Les réglages d’une nouvelle partie non encore créée seront perdus. L’application va redémarrer.',()=>{
+    if(state.timer){toast('Arrête ou termine le chronomètre avant d’actualiser.');return}
+    if(loadError){toast('Sauvegarde illisible : importe une sauvegarde valide avant d’actualiser.');return}
+    save();if(storageError){toast('Le stockage local est indisponible. Exporte tes données avant de recommencer.');return}
+    const waiting=pwaWaiting();
+    if(!waiting){toast('La mise à jour n’est plus en attente.');drawPWA();return}
+    pwa.requestedReload=true;drawPWA();
+    try{waiting.postMessage({type:'SKIP_WAITING'})}
+    catch(_){pwa.requestedReload=false;drawPWA();toast('Impossible d’activer la mise à jour.');return}
+    setTimeout(()=>{if(pwa.requestedReload){pwa.requestedReload=false;drawPWA();toast('Mise à jour non confirmée. Réessaie.')}},15000);
+  },'Actualiser');
+}
+async function initPWA(){
+  try{
+    pwa.supported=!!navigator.serviceWorker&&window.isSecureContext===true&&location.protocol!=='file:';
+    if(!pwa.supported){pwa.error='Ouvre l’application depuis son adresse HTTPS sur GitHub Pages.';drawPWA();return}
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{
+      pwa.installing=false;pwa.waiting=null;
+      if(pwa.requestedReload){pwa.requestedReload=false;location.reload();return}
+      drawPWA();verifyOffline();
+    });
+    const registration=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
+    pwa.registration=registration;pwa.waiting=registration.waiting;
+    registration.addEventListener('updatefound',()=>trackWorker(registration.installing));
+    trackWorker(registration.installing);drawPWA();verifyOffline();
+    if(navigator.serviceWorker.controller)checkPWAUpdate();
+    window.addEventListener('online',()=>{drawPWA();verifyOffline();checkPWAUpdate()});
+    window.addEventListener('offline',()=>drawPWA());
+    window.addEventListener('pageshow',()=>{drawPWA();verifyOffline();checkPWAUpdate()});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){drawPWA();verifyOffline();checkPWAUpdate()}});
+  }catch(_){pwa.installing=false;pwa.cacheReady=false;pwa.error='Impossible de préparer le mode hors ligne. Réouvre l’application en HTTPS avec Internet.';drawPWA()}
+}
+function switchScreen(s){screen=s;creating=s==='settings'?(!game()||creating):false;render();window.scrollTo(0,0)}
+function showDialog(kind,html){let m=$('modal');if(!modalKind)focusReturn=document.activeElement;modalKind=kind;$('dialog').innerHTML=html;m.hidden=false;m.classList.add('open');$('root').inert=true;$('nav').inert=true;document.body.style.overflow='hidden';requestAnimationFrame(()=>{$('dialog').querySelector('[autofocus],button,input,select')?.focus({preventScroll:true})})}
+function hideDialog(){modalKind=null;$('modal').classList.remove('open');$('modal').hidden=true;$('root').inert=false;$('nav').inert=false;document.body.style.overflow='';if(focusReturn?.isConnected)focusReturn.focus({preventScroll:true});focusReturn=null}
+function dh(title,close='close-modal'){return '<div class="dialog-head"><h2 id="modal-title">'+title+'</h2>'+(close?iconBtn('x',close,'Fermer'):'')+'</div>'}
+function confirmBox(title,body,action,label='Confirmer'){confirmAction=action;showDialog('confirm',dh(title)+'<div class="stack"><p class="muted" style="line-height:1.6">'+esc(body)+'</p>'+btn(label,'confirm-yes','primary full')+btn('Annuler','close-modal','secondary full')+'</div>')}
+function durationFields(sec,prefix){let m=Math.floor(sec/60),r=sec%60;return '<div class="fields">'+field('Minutes',prefix+'-min','number',m,'min="0" max="9999999" step="1" inputmode="numeric"')+field('Secondes',prefix+'-sec','number',r,'min="0" max="59" step="1" inputmode="numeric"')+'</div>'}
+function readDuration(prefix,max,allowZero=true){let a=$(prefix+'-min')?.value,b=$(prefix+'-sec')?.value;if(a===''||b==='')return null;let m=Number(a),s=Number(b);if(!int(m,0,9999999)||!int(s,0,59))return null;let n=m*60+s;return n<=max&&(allowZero||n>0)?n:null}
+function editSession(g,id){const s=findSession(g,id);if(!s||s.total===null||g.completedAt)return;editSessionId=id;showDialog('edit',dh('Temps restant')+'<div class="stack"><p class="small">'+esc(s.label)+' · '+minsec(s.total)+' prévu</p>'+durationFields(s.remaining,'edit-time')+btn('Enregistrer','save-session','primary full')+btn('Tout a été effectué','session-done','secondary full')+btn('Rien n’a été effectué','session-none','secondary full')+'</div>')}
+function changeRemaining(v){let g=game(),s=g&&findSession(g,editSessionId);if(!s||s.total===null||!int(v,0,s.total)){toast('Indique un temps restant compris entre 0 et '+(s?minsec(s.total):'la durée prévue'));return} s.remaining=v;if(!v)s.deferred=false;save();hideDialog();render();toast('Temps restant enregistré')}
+function catchupDialog(){let g=game(),total=debtTotal(g);if(!total||g.completedAt)return;catchupSeconds=Math.min(total,10*60);showDialog('catchup',dh('Rattraper du temps')+'<div class="stack"><div class="stat"><span class="small">Temps à rattraper</span><strong>'+minsec(total)+'</strong></div>'+durationFields(catchupSeconds,'catchup')+'<p class="small">Le temps effectué est déduit des sessions dues les plus anciennes en premier.</p>'+btn(ic('clock')+' Lancer le chrono','catchup-timer','primary full')+btn('Déclarer ce temps effectué','catchup-manual','secondary full')+btn('Tout déclarer effectué','catchup-all','ghost full')+'</div>')}
+function startCatchup(manual,all=false){let g=game(),total=debtTotal(g),n=all?total:readDuration('catchup',total,false);if(n===null||!n){toast('Indique une durée comprise dans le solde à rattraper.');return}let ids=debtEntries(g).map(e=>e.s.id);if(manual){applyCredit(g,ids,n);save();hideDialog();render();toast(minsec(n)+' rattrapé')}else openTimer(g,ids,n,'Rattrapage')}
+const RING=2*Math.PI*52;
+function timerGame(){return state.games.find(g=>g.id===state.timer?.gameId)}
+function timerElapsed(t,now=Date.now()){return t.started===null?0:clamp(Math.floor((now-t.started)/1000),0,t.left)}
+function timerLeft(t){return Math.max(0,t.left-timerElapsed(t))}
+async function acquireWake(){try{let token=state.timer;if(!token||token.started===null||document.visibilityState!=='visible'||!navigator.wakeLock)return;let lock=await navigator.wakeLock.request('screen');if(state.timer!==token||token.started===null){await lock.release();return}if(wakeLock&&!wakeLock.released)await wakeLock.release();wakeLock=lock;lock.addEventListener('release',()=>{if(wakeLock===lock)wakeLock=null})}catch(e){}}
+function releaseWake(){let lock=wakeLock;wakeLock=null;if(lock&&!lock.released)lock.release().catch(()=>{})}
+function openTimer(g,ids,seconds,title){if(state.timer)return;state.timer={gameId:g.id,ids:[...ids],title,total:seconds,left:seconds,started:null};save();showTimer()}
+function showTimer(){let t=state.timer;if(!t)return;showDialog('timer',dh(esc(t.title),null)+'<div class="stack"><div class="clock"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" stroke="#ffffff13" stroke-width="6" fill="none"/><circle id="ring" cx="60" cy="60" r="52" stroke="#e11d48" stroke-width="6" stroke-linecap="round" fill="none" stroke-dasharray="'+RING+'"/></svg><span class="digits" id="timer-display" role="timer">'+clockfmt(timerLeft(t))+'</span></div><p id="timer-status" class="small" style="text-align:center"></p>'+btn(t.started!==null?'Pause':t.left<t.total?'Reprendre':'Démarrer','timer-toggle','primary full','id="timer-toggle"')+btn('Arrêter et enregistrer','timer-stop','secondary full')+'</div>');updateTimerUI();if(t.started!==null){startTick();acquireWake()}}
+function updateTimerUI(){let t=state.timer;if(!t)return;let left=timerLeft(t),el=$('timer-display');if(el)el.textContent=clockfmt(left);let ring=$('ring');if(ring)ring.style.strokeDashoffset=String(RING*(1-left/t.total));let status=$('timer-status');if(status)status.textContent=t.started===null?(t.left===t.total?'Prêt à démarrer':'En pause'):'Session en cours';let b=$('timer-toggle');if(b)b.textContent=t.started!==null?'Pause':t.left<t.total?'Reprendre':'Démarrer'}
+function settleTimer(now=Date.now()){let t=state.timer,g=timerGame();if(!t||!g)return 0;let elapsed=timerElapsed(t,now),credited=applyCredit(g,t.ids,elapsed);t.left-=elapsed;t.started=null;return credited}
+function stopTick(){if(tickInterval!==null){clearInterval(tickInterval);tickInterval=null}}
+function startTick(){stopTick();tickInterval=setInterval(tick,200)}
+function tick(){let t=state.timer;if(!t||t.started===null)return;if(timerLeft(t)===0)endTimer(true);else updateTimerUI()}
+function endTimer(completed=false){let t=state.timer;if(!t)return;let credited=settleTimer();let planned=t.total,left=t.left;state.timer=null;stopTick();releaseWake();save();if(modalKind==='timer')hideDialog();render();if(completed||left===0){playSound('alarm');try{navigator.vibrate?.([180,100,180])}catch(e){}toast('Session terminée · '+minsec(planned)+' effectué')}else toast('Session arrêtée · temps effectué enregistré')}
+function toggleTimer(){let t=state.timer;if(!t)return;if(t.started!==null){if(timerLeft(t)===0){endTimer(true);return}settleTimer();stopTick();releaseWake();save();updateTimerUI()}else{t.started=Date.now();save();playSound('done');startTick();acquireWake();updateTimerUI()}}
+function reconcileTimer(){if(!state.timer)return;if(timerLeft(state.timer)===0){endTimer(true);return}if(state.timer.started!==null){startTick();acquireWake();updateTimerUI()}}
+function animateRoll(which){let cubes=[...document.querySelectorAll('#dice-row .cube.'+which)];rolling=true;cubes.forEach(c=>c.classList.add('rolling'));let main=document.querySelector('[data-action="main"]');if(main)main.disabled=true;const res=$('roll-result');if(res)res.textContent='—';const sub=document.querySelector('.result-sub');if(sub)sub.textContent=which==='classic'?(currentDay().count+' dé(s) · tirage en cours'):'Multiplicateur en cours';playSound('roll');setTimeout(()=>{rolling=false;render();playSound('done');if(which==='classic'&&game()?.config.diceMode==='daily')toast(currentDay().count+' dé'+(currentDay().count===1?'':'s')+' pour cette journée')},matchMedia('(prefers-reduced-motion: reduce)').matches?30:700)}
+function mainAction(){let g=game(),d=currentDay();if(!g||g.completedAt)return;if(!d.values.length){rollClassic(d,g);save();if(g.config.diceMode==='daily'){render();let cubes=document.querySelectorAll('#dice-row .cube.classic');cubes.forEach((c,i)=>c.style.transform='rotateX(-17deg) rotateY('+(i%2?'-23':'23')+'deg)')}animateRoll('classic')}else if(d.sessions[0].total===null){rollMult(d,g);save();animateRoll('mult')}else if(d.sessions[0].remaining>0){openTimer(g,[d.sessions[0].id],d.sessions[0].remaining,d.sessions[0].label+' · '+shortDate(d.date))}}
+function openRule(ctx,id){let rules=ctx==='draft'?draft.rules:game().config.rules;let existing=rules.find(r=>r.id===id),start=ctx==='draft'?draft.start:addDays(today(),1);ruleContext=ctx;ruleDraft=existing?clone(existing):{id:uid(),type:'weekend',weekdays:[6,0],start,end:start,extras:[10]};renderRuleDialog()}
+function renderRuleDialog(){let r=ruleDraft,rules=ruleContext==='draft'?draft.rules:game().config.rules,existing=rules.some(x=>x.id===r.id);showDialog('rule',dh(existing?'Modifier la règle':'Nouvelle règle')+'<div class="stack"><label class="field"><span class="label">Type de journée</span><select data-field="rule-type" id="rule-type">'+Object.entries(TYPES).map(([v,l])=>'<option value="'+v+'" '+(v===r.type?'selected':'')+'>'+l+'</option>').join('')+'</select></label>'+(r.type==='weekend'?'<div class="row wrap"><label class="checkline"><input type="checkbox" data-field="sat" '+(r.weekdays.includes(6)?'checked':'')+'> Samedi</label><label class="checkline"><input type="checkbox" data-field="sun" '+(r.weekdays.includes(0)?'checked':'')+'> Dimanche</label></div>':field(r.type==='vacation'?'Début':'Date','rule-start','date',r.start)+(r.type==='vacation'?field('Fin','rule-end','date',r.end):''))+'<div class="divider"></div><div class="row between"><h3>Sessions supplémentaires</h3>'+btn(ic('plus')+' Ajouter','rule-add-extra','compact secondary',r.extras.length>=MAX_EXTRAS?'disabled':'')+'</div>'+r.extras.map((m,i)=>'<div class="row"><label class="field grow"><span class="label">Session '+(i+1)+' · minutes</span><input type="number" min="1" max="'+MAX_EXTRA_MIN+'" step="1" inputmode="numeric" data-field="extra" data-index="'+i+'" value="'+esc(m)+'"></label>'+iconBtn('trash','rule-remove-extra','Supprimer cette session','data-index="'+i+'" '+(r.extras.length===1?'disabled':''))+'</div>').join('')+btn('Enregistrer la règle','save-rule','primary full')+(existing?btn(ic('trash')+' Supprimer la règle','delete-rule','danger full'):'')+'</div>')}
+function updateRules(remove=false){let r=ruleDraft,ctx=ruleContext;if(r.type!=='weekend'&&r.type!=='vacation')r.end=r.start;if(!remove&&!validRule(r)){toast('Vérifie les dates, les jours et les durées des sessions.');return}let g=game(),rules=ctx==='draft'?draft.rules:g.config.rules,i=rules.findIndex(x=>x.id===r.id);if(remove){if(i>=0)rules.splice(i,1)}else if(i>=0){rules.splice(i,1);rules.push(clone(r))}else rules.push(clone(r));let preserved=0;if(ctx==='game'){preserved=applyRules(g);save()}hideDialog();render();toast(preserved?'Règle enregistrée · '+preserved+' jour(s) déjà entamé(s) conservé(s)':remove?'Règle supprimée':'Règle enregistrée')}
+function extendDialog(mode='fixed',a=3,b=7){extendMode=mode;let g=game(),old=g.days.at(-1).date;showDialog('extend',dh('Prolonger la partie')+'<div class="stack"><div class="stat"><span class="small">Fin actuelle</span><strong>'+fullDate(old)+'</strong></div>'+seg('extension',[['fixed','Fixe'],['random','Aléatoire']],mode)+(mode==='fixed'?field('Jours supplémentaires','extend-days','number',a,'min="1" max="30" inputmode="numeric"'):'<div class="fields">'+field('Minimum','extend-days','number',a,'min="1" max="30" inputmode="numeric"')+field('Maximum','extend-max','number',b,'min="1" max="30" inputmode="numeric"')+'</div>')+'<p class="small">Les tirages et les temps enregistrés sont conservés. Le compte à rebours est recalculé.</p>'+btn('Prolonger','apply-extend','primary full')+'</div>')}
+function addExtension(){let g=game(),a=Number($('extend-days').value),b=extendMode==='fixed'?a:Number($('extend-max').value);if(!int(a,1,30)||!int(b,a,30)||g.days.length+b>MAX_DAYS||!validDate(addDays(g.days.at(-1).date,b))){toast('Indique une prolongation valide de 1 à 30 jours.');return}let n=extendMode==='fixed'?a:rand(a,b);extendGame(g,n);save();hideDialog();render();toast(n+' jour'+(n>1?'s':'')+' ajouté'+(n>1?'s':'')+' · fin le '+fullDate(g.days.at(-1).date))}
+function beginNew(config=null){draft=config?clone(config):freshConfig();if(config)draft.start=today();creating=true;screen='settings';render();window.scrollTo(0,0)}
+function makeNew(){if(draft.durationMode==='fixed'){draft.minDays=3;draft.maxDays=15}else if(!int(draft.days,1,30)){draft.days=7}if(!validConfig(draft)){toast('Vérifie la date, la durée (1 à 30 jours) et les paramètres.');return}let max=draft.durationMode==='fixed'?draft.days:draft.maxDays;if(!validDate(addDays(draft.start,max-1))){toast('La date de fin est invalide.');return}let n=draft.durationMode==='fixed'?draft.days:rand(draft.minDays,draft.maxDays),g=makeGame(draft,n);state.games.push(g);state.activeId=g.id;creating=false;screen='game';save();render();window.scrollTo(0,0);toast('Partie créée · '+n+' jour'+(n>1?'s':'')+' · '+(g.diceCount?g.diceCount+' dé(s)':'dés aléatoires par jour'))}
+function saveTemplate(){let g=game();showDialog('template',dh('Enregistrer un modèle')+'<div class="stack">'+field('Nom du modèle','template-name','text','Mon calendrier','maxlength="80"')+'<p class="small">Le modèle conserve les réglages de durée initiaux et les règles spéciales actuelles. Les dates fixes et les périodes de vacances sont conservées ; la date de départ sera remise à aujourd’hui.</p>'+btn('Enregistrer','confirm-template','primary full')+'</div>')}
+function exportData(){let raw=JSON.stringify(state,null,2);let blob=new Blob([raw],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='calendrier_des_sauvegarde_'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);toast('Sauvegarde préparée')}
+async function importData(file){if(!file)return;try{if(file.size>20*1024*1024)throw Error('Fichier trop volumineux');let next=JSON.parse(await file.text());if(!validState(next))throw Error('Format de sauvegarde invalide');confirmBox('Importer la sauvegarde','Cela remplacera toutes les parties et tous les modèles actuellement présents dans ce navigateur. As-tu exporté tes données actuelles ?',()=>{stopTick();releaseWake();state=next;loadError=false;save();creating=!game();screen=game()?'game':'settings';draft=freshConfig();render();if(state.timer){state.activeId=state.timer.gameId;screen='game';creating=false;save();render();if(timerLeft(state.timer)===0)endTimer(true);else showTimer()}toast('Sauvegarde importée')},'Remplacer les données')}catch(e){toast('Impossible d’importer : '+e.message)}}
+function changeField(el){let name=el.dataset.field;if(!name)return;let val=el.type==='checkbox'?el.checked:el.value;if(name==='sound'){state.sound=val;save();return}if(modalKind==='rule'&&ruleDraft){switch(name){case 'rule-type':ruleDraft.type=val;renderRuleDialog();break;case 'sat':case 'sun':{let d=name==='sat'?6:0;ruleDraft.weekdays=ruleDraft.weekdays.filter(x=>x!==d);if(val)ruleDraft.weekdays.push(d);break}case 'rule-start':ruleDraft.start=val;break;case 'rule-end':ruleDraft.end=val;break;case 'extra':ruleDraft.extras[Number(el.dataset.index)]=val===''?NaN:Number(val);break}return}if(creating&&screen==='settings'&&Object.hasOwn(draft,name)){draft[name]=['days','minDays','maxDays'].includes(name)?(val===''?NaN:Number(val)):val}}
+document.addEventListener('input',e=>{if(e.target instanceof HTMLInputElement)changeField(e.target)});
+document.addEventListener('change',e=>{if(e.target instanceof HTMLSelectElement||e.target instanceof HTMLInputElement&&e.target.type==='checkbox')changeField(e.target)});
+document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if(!b||b.disabled||rolling)return;let a=b.dataset.action,g=game(),d=currentDay(),id=b.dataset.id,i=g?currentIndex(g):0;if(modalKind&&!$('dialog').contains(b))return;
+switch(a){
+case 'pwa-update':applyPWAUpdate();break;case 'pwa-check':checkPWAUpdate(true);break;
+case 'nav':switchScreen(b.dataset.screen);break;case 'sound':state.sound=!state.sound;save();if(state.sound)playSound('done');render();break;
+case 'prev':selectDay(i-1);break;case 'next':selectDay(i+1);break;case 'today':selectDay(defaultIndex(g));break;case 'select-day':selectDay(Number(b.dataset.index));break;
+case 'main':mainAction();break;case 'sessions':switchScreen('sessions');break;case 'go-roll':switchScreen('game');break;case 'debt-screen':switchScreen('sessions');$('debt-area')?.scrollIntoView({block:'start',behavior:'smooth'});break;
+case 'edit-session':editSession(g,id);break;case 'save-session':{let s=findSession(g,editSessionId),n=readDuration('edit-time',s.total);changeRemaining(n);break}case 'session-done':changeRemaining(0);break;case 'session-none':changeRemaining(findSession(g,editSessionId).total);break;
+case 'timer':{let s=findSession(g,id);if(s?.remaining&&!g.completedAt)openTimer(g,[id],s.remaining,s.label);break}case 'timer-toggle':toggleTimer();break;case 'timer-stop':endTimer();break;
+case 'defer':{let s=findSession(g,id);if(s&&s.remaining&&!g.completedAt){s.deferred=!s.deferred;save();render();toast(s.deferred?'Ajouté au compteur de rattrapage':'Retiré du compteur')}break}
+case 'catchup':catchupDialog();break;case 'catchup-timer':startCatchup(false);break;case 'catchup-manual':startCatchup(true);break;case 'catchup-all':startCatchup(true,true);break;
+case 'segment':{let f=b.dataset.field,v=b.dataset.value;if(f==='extension'){extendDialog(v,Number($('extend-days')?.value)||3,Number($('extend-max')?.value)||7)}else{draft[f]=f==='dice'?Number(v):v;render()}break}
+case 'create-game':makeNew();break;case 'new-game':beginNew();break;case 'cancel-create':creating=false;switchScreen(g?'game':'history');break;
+case 'add-rule':case 'edit-rule':openRule(b.dataset.context,id);break;case 'rule-add-extra':if(ruleDraft.extras.length<MAX_EXTRAS){ruleDraft.extras.push(10);renderRuleDialog()}break;case 'rule-remove-extra':if(ruleDraft.extras.length>1){ruleDraft.extras.splice(Number(b.dataset.index),1);renderRuleDialog()}break;case 'save-rule':updateRules();break;case 'delete-rule':updateRules(true);break;
+case 'extend':extendDialog();break;case 'apply-extend':addExtension();break;
+case 'finish':if(readyToFinish(g))confirmBox('Terminer la partie','Toutes les sessions ont été effectuées. La partie sera conservée dans l’historique en lecture seule.',()=>{g.completedAt=Date.now();save();render();toast('Partie terminée !')},'Terminer');break;
+case 'game-summary':{let target=state.games.find(x=>x.id===id);if(target)gameSummary(target);break}
+case 'open-game':if(state.games.some(x=>x.id===id)){state.activeId=id;creating=false;save();switchScreen('game')}break;
+case 'delete-game':confirmBox('Supprimer la partie','Cette action effacera définitivement cette partie et ses tirages.',()=>{state.games=state.games.filter(x=>x.id!==id);if(state.selected)delete state.selected[id];if(state.activeId===id){state.activeId=state.games.at(-1)?.id??null;creating=!game()}save();render();toast('Partie supprimée')},'Supprimer');break;
+case 'save-template':saveTemplate();break;case 'confirm-template':{let name=$('template-name').value.trim();if(!name){toast('Donne un nom au modèle.');return}state.templates.push({id:uid(),name,config:clone(g.config)});save();hideDialog();render();toast('Modèle enregistré');break}
+case 'use-template':{let t=state.templates.find(x=>x.id===id);if(t)beginNew(t.config);break}
+case 'delete-template':confirmBox('Supprimer le modèle','La configuration enregistrée sera supprimée, mais pas les parties qui l’utilisent.',()=>{state.templates=state.templates.filter(t=>t.id!==id);save();render()},'Supprimer');break;
+case 'export':exportData();break;case 'import':$('import-file').click();break;
+case 'close-modal':hideDialog();confirmAction=null;break;case 'confirm-yes':{let f=confirmAction;confirmAction=null;hideDialog();f?.();break}
+}});
+$('import-file').addEventListener('change',e=>{let file=e.target.files[0];e.target.value='';importData(file)});
+document.addEventListener('keydown',e=>{if(!modalKind)return;if(e.key==='Escape'){if(modalKind==='timer')endTimer();else{hideDialog();confirmAction=null}}if(e.key==='Tab'){let els=[...$('dialog').querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),[tabindex="0"]')];if(!els.length)return;let first=els[0],last=els.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
+function refreshDate(){let now=today();if(now!==knownToday&&!rolling&&!modalKind){knownToday=now;render()}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){refreshDate();reconcileTimer()}else releaseWake()});
+window.addEventListener('pageshow',()=>{refreshDate();reconcileTimer()});setInterval(refreshDate,15000);
+render();if(state.timer){state.activeId=state.timer.gameId;screen='game';creating=false;render();if(timerLeft(state.timer)===0)endTimer(true);else showTimer()}
+initPWA();
+})();
+</script>
+</body>
+</html>
