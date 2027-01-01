@@ -1,6 +1,6 @@
 'use strict';
 // Incrémenter BUILD (et la balise app-version d'index.html) à chaque livraison.
-const BUILD = '1.2.0';
+const BUILD = '1.3.0';
 const ROOT = new URL(self.registration.scope);
 const BASE = 'calendrier-des-pwa:' + ROOT.href + ':';
 const CACHE = BASE + BUILD;

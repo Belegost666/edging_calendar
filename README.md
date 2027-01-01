@@ -1,4 +1,4 @@
-# Calendrier des dés — V1.2
+# Calendrier des dés — V1.3
 
 Application web progressive autonome (PWA), en français. Aucune dépendance externe et aucune base de données distante.
 
@@ -23,11 +23,17 @@ Documentation : https://docs.github.com/fr/pages/quickstart
 
 La première ouverture doit être faite en ligne. Le système peut effacer le cache ou les données locales (par exemple en cas de manque d'espace ou lors de la suppression des données web). Une réouverture en ligne peut reconstituer le cache des fichiers, mais pas les parties effacées.
 
-## Récupérer ses parties V1 / V1.1
+## Récupérer ses parties V1 / V1.1 / V1.2
 
-Exporter une sauvegarde JSON depuis l'ancienne application, conserver le fichier dans Fichiers ou sur le Mac, puis l'importer dans la V1.2 **depuis l'icône installée** via Historique → Sauvegarde → Importer une sauvegarde. La version du format de sauvegarde reste identique (1).
+Exporter une sauvegarde JSON depuis l'ancienne application, conserver le fichier dans Fichiers ou sur le Mac, puis l'importer dans la V1.3 **depuis l'icône installée** via Historique → Sauvegarde → Importer une sauvegarde. Les sauvegardes V1, V1.1 et V1.2 sont migrées automatiquement vers le format 2. Les exports V1.3 ne peuvent plus être ouverts avec les versions précédentes.
 
 Ne pas déposer les sauvegardes JSON contenant les parties dans le dépôt GitHub public. Les fichiers d'application ne contiennent aucune donnée de jeu personnelle. Les résultats restent dans le stockage local du navigateur/de l'application installée ; aucune synchronisation entre appareils n'est incluse.
+
+## Sessions ponctuelles
+
+Sur la page Partie ou Sessions, toucher **Ajouter une session ponctuelle**. Sélectionner une date dans la partie, renseigner éventuellement un nom, la durée demandée (minutes et secondes) et le temps déjà effectué. On peut enregistrer directement la totalité comme effectuée, ou démarrer un chronomètre ensuite. Les sessions sont modifiables ou supprimables pendant la partie, avec confirmation avant suppression. Les parties clôturées restent en lecture seule.
+
+Les sessions ponctuelles sont enregistrées séparément des dés et des sessions spéciales ; elles participent au temps prévu, effectué, restant, au compteur de rattrapage et au bilan global. Modifier des règles spéciales pour les dates futures ne supprime pas les sessions ponctuelles.
 
 ## Actualiser l'application
 
